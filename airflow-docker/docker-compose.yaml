@@ -1,0 +1,140 @@
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-db-volume:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 5
+      start_period: 5s
+
+  prisma-postgres:
+    image: postgres:15
+    container_name: prisma-postgres
+    environment:
+      POSTGRES_USER: prisma
+      POSTGRES_PASSWORD: prisma
+      POSTGRES_DB: prisma
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - prisma-db-volume:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "prisma"]
+      interval: 5s
+      retries: 5
+      start_period: 5s
+
+  prisma-api:
+    image: prisma-api
+    depends_on:
+      prisma-postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://prisma:prisma@prisma-postgres:5432/prisma
+    volumes:
+      - ./prisma:/app
+
+  prisma-studio:
+    image: prisma-studio
+    ports:
+      - "5555:5555"
+    depends_on:
+      prisma-postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://prisma:prisma@prisma-postgres:5432/prisma
+    volumes:
+      - ./prisma:/app
+
+
+  mlflow:
+    image: custom-mlflow:2.17.0
+    user: "50000:50000"
+    volumes:
+      - ./mlruns:/opt/mlflow/mlruns
+    ports:
+      - "5001:5001"
+    command: >
+      bash -c "mlflow server --backend-store-uri file:///opt/mlflow/mlruns --default-artifact-root file:///opt/mlflow/mlruns --host 0.0.0.0 --port 5001"
+    mem_limit: 8g
+
+  airflow-webserver:
+    image: custom-airflow:2.8.1
+    restart: always
+    working_dir: /opt/airflow
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      AIRFLOW__CORE__FERNET_KEY: ''
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
+      AIRFLOW__CORE__AUTH_MANAGER: airflow.auth.managers.fab.fab_auth_manager.FabAuthManager
+      AIRFLOW__API__AUTH_BACKENDS: 'airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session'
+      MLRUNS_HOST_PATH: ${PWD}/mlruns
+      DATABASE_URL: postgresql://prisma:prisma@prisma-postgres:5432/prisma
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./plugins:/opt/airflow/plugins
+      - ../scripts:/opt/airflow/scripts
+      - ../airflow-data:/opt/airflow/data
+      - ./mlruns:/opt/mlflow/mlruns
+      - ./docker-compose.yaml:/opt/airflow/docker-compose.yaml
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./prisma:/opt/airflow/prisma
+    group_add:
+      - 997
+    ports:
+      - "8080:8080"
+    command: >
+      bash -c "python -m prisma generate --schema=/opt/airflow/prisma/schema.prisma && airflow db migrate && airflow users create --username admin --firstname Admin --lastname User --role Admin --email admin@example.com --password admin && airflow webserver"
+  
+  airflow-scheduler:
+    image: custom-airflow:2.8.1
+    restart: always
+    working_dir: /opt/airflow
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      AIRFLOW__CORE__AUTH_MANAGER: airflow.auth.managers.fab.fab_auth_manager.FabAuthManager
+      MLRUNS_HOST_PATH: ${PWD}/mlruns
+      DATABASE_URL: postgresql://prisma:prisma@prisma-postgres:5432/prisma
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./plugins:/opt/airflow/plugins
+      - ../scripts:/opt/airflow/scripts
+      - ../airflow-data:/opt/airflow/data
+      - ./mlruns:/opt/mlflow/mlruns
+      - ./docker-compose.yaml:/opt/airflow/docker-compose.yaml
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./prisma:/opt/airflow/prisma
+    group_add:
+      - 997
+    command:
+      - bash
+      - -c
+      - "python -m prisma generate --schema=/opt/airflow/prisma/schema.prisma && airflow db migrate && airflow scheduler"
+
+volumes:
+  postgres-db-volume:
+  prisma-db-volume:
+  airflow-logs:
+  airflow-dags:
+  airflow-plugins:

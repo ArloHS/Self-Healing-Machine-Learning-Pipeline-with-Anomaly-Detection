@@ -1,0 +1,26 @@
+trigger:
+  branches:
+    include:
+      - main
+      - MLFlow
+      - Connection
+
+pool:
+  name: Default
+
+steps:
+- script: |
+    cd airflow-docker
+    docker volume ls
+    docker ps
+    mkdir -p logs mlruns logs/scheduler dags plugins mlruns prisma/node_modules
+    make ci_setup
+    make ci_permissions
+  displayName: 'CI Docker Setup'
+
+- script: |
+    cd airflow-docker
+    make up
+    sleep 30
+    docker logs airflow-docker-mlflow-1
+  displayName: 'CI Docker Environment Creation'

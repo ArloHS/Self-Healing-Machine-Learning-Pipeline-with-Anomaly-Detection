@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-py"
+}
+
+generator node {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model RetailData {
+  id                 Int      @id @default(autoincrement())
+  date               String
+  storeId            String   @map("Store ID")
+  productId          String   @map("Product ID")
+  category           String
+  region             String
+  inventoryLevel     Int      @map("Inventory Level")
+  unitsSold          Int      @map("Units Sold")
+  unitsOrdered       Int      @map("Units Ordered")
+  price              Float
+  discount           Int
+  weatherCondition   String   @map("Weather Condition")
+  promotion          Int
+  competitorPricing  Float    @map("Competitor Pricing")
+  seasonality        String
+  epidemic           Int
+  demand             Int
+  processed          Boolean  @default(false)
+
+  @@map("RetailData")
+}
+
+model DemandDifference {
+  id               Int      @id @default(autoincrement())
+  date             DateTime
+  demand           Float
+  predicted_demand Float
+  model_used       String
+  @@map("DemandDifference")
+}

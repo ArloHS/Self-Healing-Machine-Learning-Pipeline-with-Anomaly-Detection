@@ -1,0 +1,15 @@
+FROM node:18
+
+WORKDIR /app
+
+# Install Prisma CLI
+RUN npm install prisma@5.14.0 --save-dev
+
+# Verify Prisma installation
+RUN npx prisma --version
+
+# Copy schema.prisma
+COPY prisma/schema.prisma .
+
+# Start Prisma Studio
+CMD ["npx", "prisma", "studio", "--port", "5555", "--schema=/app/schema.prisma"]

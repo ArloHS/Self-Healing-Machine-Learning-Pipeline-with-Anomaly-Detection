@@ -1,0 +1,72 @@
+# Environment and secrets
+.env
+password.txt
+
+# Python environments
+venv/
+env/
+.venv/
+.env/
+test_env/
+.test_env/
+drift_detection_env/
+
+# Python cache and build files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.ipynb_checkpoints
+
+# Distribution and packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Airflow
+# Logs
+/airflow-docker/logs/dag*
+/airflow-docker/logs/sche*
+/airflow-docker/logs/model*
+airflow-data/*
+# Cache
+/airflow-docker/dags/__pycache__/
+
+# Machine learning models and data files
+# MLflow tracking
+/airflow-docker/mlruns/*
+/scripts/mlruns/*
+
+# Model artifacts
+/scripts/lstm_iris_model/*
+
+# Data outputs
+/airflow-data/predictions.csv
+
+# NODE.JS for Prisma
+/airflow-docker/prisma/node_modules/
+/airflow-docker/prisma/package-lock.json
+/airflow-docker/prisma/package.json
+
+# Azure DevOps agent
+/AzureDevOps/azp-agent-in-docker/*
+/azp-agent-in-docker/*
+
+# Keep essential Azure DevOps files
+!/azp-agent-in-docker/Makefile
+!/azp-agent-in-docker/start.sh
+!/azp-agent-in-docker/azp-agent-linux.dockerfile
+!/airflow-docker/.env

@@ -1,0 +1,7 @@
+figure,csv,description
+plots/ae_trend_recent_anomaly_rate.pdf,tables/ae_trend_recent_anomaly_rate.csv,Recent anomaly rate across runs with decision threshold (AE).
+plots/concept_drift_trend_ks_stat.pdf,tables/concept_drift_trend_ks_stat.csv,Kolmogorov–Smirnov statistic across runs (concept drift).
+plots/concept_drift_trend_ks_p_value.pdf,tables/concept_drift_trend_ks_p_value.csv,KS test p-values across runs (concept drift).
+plots/concept_drift_trend_mae_increase_pct.pdf,tables/concept_drift_trend_mae_increase_pct.csv,Relative MAE increase (%) across runs (concept drift).
+plots/data_drift_ks_p_history_median.pdf,tables/data_drift_ks_p_history_median.csv,Median KS p-value across all features per run (data drift).
+plots/data_drift_trend_psimean.pdf,tables/data_drift_trend_psimean.csv,Mean PSI per run over time (data drift).
